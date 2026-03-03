@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Moses Tech Platform</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#f2f2f2;
+}
+
+/* AUTH SECTION */
+#authSection{
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+height:100vh;
+background:#1e3a8a;
+color:white;
+}
+
+.login-logo{
+width:80px;
+display:block;
+margin:0 auto 10px auto;
+}
+
+.auth-box{
+background:white;
+color:black;
+padding:20px;
+border-radius:8px;
+width:300px;
+margin:10px;
+}
+
+.auth-box input,
+.auth-box select,
+.auth-box textarea{
+width:100%;
+padding:8px;
+margin:5px 0;
+box-sizing:border-box;
+}
+
+.auth-box button{
+width:100%;
+padding:8px;
+background:#1e3a8a;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+/* MAIN SITE */
+#mainSite{
+display:none;
+height:100vh;
+}
+
+.main-container{
+display:flex;
+height:100%;
+}
+
+.sidebar{
+width:220px;
+background:#111827;
+color:white;
+padding:15px;
+}
+
+.sidebar button{
+width:100%;
+padding:10px;
+margin:5px 0;
+background:#1f2937;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.content{
+flex:1;
+padding:20px;
+overflow:auto;
+}
+
+.section{
+display:none;
+}
+
+.section.active{
+display:block;
+}
+
+.post-card{
+background:white;
+padding:15px;
+margin-bottom:15px;
+border-radius:8px;
+box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.post-card img{
+max-width:100%;
+margin-top:10px;
+border-radius:6px;
+}
+
+.admin-only{
+display:none;
+background:#fff;
+padding:15px;
+border-radius:8px;
+margin-bottom:20px;
+}
+
+.delete-btn{
+background:red;
+color:white;
+padding:6px 12px;
+border:none;
+cursor:pointer;
+margin-top:10px;
+border-radius:4px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUTH -->
+<div id="authSection">
+
+<h2>Moses Tech Platform</h2>
+
+<div class="auth-box">
+<img src="logo.png" class="login-logo" alt="Logo">
+<h3>Login</h3>
+<input type="text" id="loginName" placeholder="First Name">
+<input type="email" id="loginEmail" placeholder="Email">
+<input type="password" id="loginPassword" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div class="auth-box">
+<h3>Register</h3>
+<input type="text" id="firstName" placeholder="First Name">
+<input type="text" id="secondName" placeholder="Second Name">
+<input type="email" id="regEmail" placeholder="Email">
+<select id="gender">
+<option value="">Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<input type="number" id="age" placeholder="Age">
+<input type="password" id="regPassword" placeholder="Password">
+<button onclick="register()">Register</button>
+</div>
+
+</div>
+
+<!-- MAIN -->
+<div id="mainSite">
+<div class="main-container">
+
+<div class="sidebar">
+<h3>Menu</h3>
+<button onclick="showTab('home')">Home</button>
+<button onclick="showTab('updates')">Updates</button>
+<button onclick="showTab('notifications')">Notifications</button>
+<button onclick="showTab('services')">Services</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="content">
+
+<div class="admin-only">
+<h3>Add Content</h3>
+
+<select id="contentCategory" onchange="toggleServiceSelect()">
+<option value="home">Home</option>
+<option value="updates">Updates</option>
+<option value="notifications">Notifications</option>
+<option value="services">Services</option>
+</select>
+
+<select id="serviceType" style="display:none;">
+<option value="">Select Service Type</option>
+<option>Computer Repair</option>
+<option>Phone & Tablet Repair</option>
+<option>Networking</option>
+<option>CCTV Installation</option>
+<option>Printer Services</option>
+<option>IT Support</option>
+<option>Website Services</option>
+<option>Electrical Services</option>
+</select>
+
+<input type="text" id="contentTitle" placeholder="Title">
+<textarea id="contentDescription" placeholder="Description"></textarea>
+<input type="file" id="contentImage">
+<button onclick="addContent()">Post</button>
+</div>
+
+<div id="home" class="section active">
+<h2>Home</h2>
+<div id="homeList"></div>
+</div>
+
+<div id="updates" class="section">
+<h2>Updates</h2>
+<div id="updatesList"></div>
+</div>
+
+<div id="notifications" class="section">
+<h2>Notifications</h2>
+<div id="notificationsList"></div>
+</div>
+
+<div id="services" class="section">
+<h2>Services</h2>
+<div id="servicesList"></div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+
+let currentUser = null;
+
+/* LOGIN */
+function login(){
+let name = document.getElementById("loginName").value.trim();
+let email = document.getElementById("loginEmail").value.trim();
+let pass = document.getElementById("loginPassword").value.trim();
+
+if(name === "MUKUNZI" && pass === "moses250"){
+currentUser = "admin";
+document.querySelector(".admin-only").style.display="block";
+}else{
+let storedUser = JSON.parse(localStorage.getItem(name));
+if(!storedUser){
+alert("User not found");
+return;
+}
+if(storedUser.email !== email || storedUser.password !== pass){
+alert("Invalid details");
+return;
+}
+currentUser = name;
+}
+
+document.getElementById("authSection").style.display="none";
+document.getElementById("mainSite").style.display="block";
+loadAllData();
+}
+
+/* REGISTER */
+function register(){
+let user = {
+firstName: document.getElementById("firstName").value.trim(),
+secondName: document.getElementById("secondName").value.trim(),
+email: document.getElementById("regEmail").value.trim(),
+gender: document.getElementById("gender").value,
+age: document.getElementById("age").value,
+password: document.getElementById("regPassword").value.trim()
+};
+
+if(!user.firstName || !user.secondName || !user.email || !user.gender || !user.age || !user.password){
+alert("Fill all fields");
+return;
+}
+
+localStorage.setItem(user.firstName, JSON.stringify(user));
+alert("Registration Successful");
+}
+
+/* LOGOUT */
+function logout(){
+location.reload();
+}
+
+/* TAB SWITCH */
+function showTab(tab){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(tab).classList.add("active");
+}
+
+/* SHOW SERVICE SELECT ONLY WHEN NEEDED */
+function toggleServiceSelect(){
+let category = document.getElementById("contentCategory").value;
+document.getElementById("serviceType").style.display =
+category === "services" ? "block" : "none";
+}
+
+/* ADD CONTENT */
+function addContent(){
+let category = document.getElementById("contentCategory").value;
+let title = document.getElementById("contentTitle").value.trim();
+let description = document.getElementById("contentDescription").value.trim();
+let imageFile = document.getElementById("contentImage").files[0];
+let serviceType = document.getElementById("serviceType").value;
+
+if(!title || !description){
+alert("Fill title and description");
+return;
+}
+
+if(category === "services" && !serviceType){
+alert("Select service type");
+return;
+}
+
+let contents = JSON.parse(localStorage.getItem(category)) || [];
+
+function savePost(imageData){
+contents.push({ title, description, image:imageData, serviceType });
+localStorage.setItem(category, JSON.stringify(contents));
+loadAllData();
+document.getElementById("contentTitle").value="";
+document.getElementById("contentDescription").value="";
+document.getElementById("contentImage").value="";
+document.getElementById("serviceType").value="";
+}
+
+if(imageFile){
+if(imageFile.size > 1000000){
+alert("Image must be under 1MB");
+return;
+}
+let reader = new FileReader();
+reader.onload = function(e){ savePost(e.target.result); };
+reader.readAsDataURL(imageFile);
+}else{
+savePost(null);
+}
+}
+
+/* DELETE */
+function deletePost(category, index){
+if(!confirm("Delete this post?")) return;
+let posts = JSON.parse(localStorage.getItem(category)) || [];
+posts.splice(index, 1);
+localStorage.setItem(category, JSON.stringify(posts));
+loadAllData();
+}
+
+/* LOAD */
+function loadAllData(){
+loadSection("home","homeList");
+loadSection("updates","updatesList");
+loadSection("notifications","notificationsList");
+loadSection("services","servicesList");
+}
+
+function loadSection(key, elementId){
+let data = JSON.parse(localStorage.getItem(key)) || [];
+let html = "";
+
+data.forEach((item, index)=>{
+html += `
+<div class="post-card">
+<h4>${item.title}</h4>
+${item.serviceType ? `<strong>Service:</strong> ${item.serviceType}<br><br>` : ""}
+${item.image ? `<img src="${item.image}">` : ""}
+<p>${item.description}</p>
+${currentUser === "admin" ? 
+`<button class="delete-btn" onclick="deletePost('${key}', ${index})">Delete</button>` 
+: ""}
+</div>`;
+});
+
+document.getElementById(elementId).innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
